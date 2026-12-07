@@ -25,12 +25,14 @@ std::string CFStringToStdString(CFStringRef s) {
         return std::string("<null>");
     }
     
-    char *buffer;
-    size_t length = CFStringGetLength(s) + 1;
-    buffer = new char[length];
-    CFStringGetCString(s, buffer, length, kCFStringEncodingUTF8);
+    size_t length = CFStringGetMaximumSizeForEncoding(CFStringGetLength(s), kCFStringEncodingUTF8) + 1;
+    char *buffer = new char[length];
+    if (!CFStringGetCString(s, buffer, length, kCFStringEncodingUTF8)) {
+        delete[] buffer;
+        return std::string();
+    }
     std::string result(buffer);
-    delete buffer;
+    delete[] buffer;
     
     return result;
 }
